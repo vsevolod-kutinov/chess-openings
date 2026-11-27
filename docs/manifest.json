@@ -1,0 +1,3 @@
+{"name":"Openings","short_name":"Openings","start_url":"./","display":"standalone",
+ "background_color":"#16171a","theme_color":"#16171a",
+ "icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
