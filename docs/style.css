@@ -42,6 +42,10 @@ header h2 { font-size: 16px; font-weight: 600; margin: 0; }
   margin: 12px 0 4px; padding-bottom: 2px; white-space: nowrap; }
 #path::-webkit-scrollbar { display: none; }
 #path button { background: none; padding: 4px 6px; border-radius: 6px; color: var(--muted); }
+/* moves that have alternatives: accent colour + a dot above */
+#path button.fork { position: relative; color: var(--accent); font-weight: 600; }
+#path button.fork::before { content: ""; position: absolute; top: 0; left: 50%; width: 5px; height: 5px;
+  margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
 #path button.cur { background: var(--card); color: var(--fg); font-weight: 600; }
 
 /* fixed heights everywhere below the board: nothing may jump between moves */
@@ -50,15 +54,13 @@ header h2 { font-size: 16px; font-weight: 600; margin: 0; }
 
 #branches { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; min-height: 62px;
   align-content: flex-start; }
-#branches:not(:empty)::before { content: "Lines:"; width: 100%; color: var(--muted); font-size: 13px; }
+#branches:not(:empty)::before { content: attr(data-label); width: 100%; color: var(--muted); font-size: 13px; }
 #branches button { background: var(--card); padding: 8px 14px; border-radius: 999px; font-weight: 600; }
-#branches button:first-child { background: var(--accent); color: var(--accent-fg); }
+#branches button.on { background: var(--accent); color: var(--accent-fg); }
 
 #study { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
 nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; max-width: 520px; margin: 0 auto;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--bg);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg);
   padding: 10px 16px max(12px, env(safe-area-inset-bottom)); }
 nav button { display: grid; place-items: center; background: var(--card); padding: 13px 0; border-radius: 12px; font-size: 18px; }
 nav button:disabled { opacity: .35; }
-#play { color: var(--accent); }
-#play.on { background: var(--accent); color: var(--accent-fg); }

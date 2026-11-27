@@ -1,10 +1,7 @@
 // Opening viewer. Data comes from build.py: each node has its FEN, so no chess logic here.
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 const $ = (id) => document.getElementById(id);
-const AUTOPLAY_MS = 2600;
-const PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
-const PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
-let openings = [], op = null, cur = 0, timer = null;
+let openings = [], op = null, cur = 0;
 
 const moveLabel = (n, withBlackNumber) =>
   n.w ? `${n.n}. ${n.san}` : withBlackNumber ? `${n.n}… ${n.san}` : n.san;
@@ -36,30 +33,30 @@ function line() { // root..cur, then the main continuation, so the strip shows w
   return ids.slice(1);
 }
 
+const isFork = (id) => op.nodes[id].p !== null && op.nodes[op.nodes[id].p].k.length > 1;
+
 function render() {
   const node = op.nodes[cur];
   drawBoard(node);
-  $("path").innerHTML = line().map((id, i) =>
-    `<button data-id="${id}" class="${id === cur ? "cur" : ""}">${moveLabel(op.nodes[id], i === 0)}</button>`).join("");
+  $("path").innerHTML = line().map((id, i) => {
+    const cls = (id === cur ? "cur " : "") + (isFork(id) ? "fork" : "");
+    return `<button data-id="${id}" class="${cls}">${moveLabel(op.nodes[id], i === 0)}</button>`;
+  }).join("");
   const active = $("path").querySelector(".cur");
   // scrollIntoView would also scroll the page vertically: move only the strip
   if (active) $("path").scrollLeft = active.offsetLeft - ($("path").clientWidth - active.offsetWidth) / 2;
   $("comment").textContent = node.c;
-  $("branches").innerHTML = node.k.length > 1
-    ? node.k.map((id) => `<button data-id="${id}">${moveLabel(op.nodes[id], true)}</button>`).join("") : "";
+  // a choice ahead wins; otherwise, standing on a forked move, show its alternatives
+  const [choices, chosen] = node.k.length > 1 ? [node.k, node.k[0]]
+    : isFork(cur) ? [op.nodes[node.p].k, cur] : [[], null];
+  $("branches").dataset.label = node.k.length > 1 ? "Lines:" : "Instead:";
+  $("branches").innerHTML = choices.map((id) =>
+    `<button data-id="${id}" class="${id === chosen ? "on" : ""}">${moveLabel(op.nodes[id], true)}</button>`).join("");
   $("prev").disabled = $("start").disabled = node.p === null;
   $("next").disabled = !node.k.length;
 }
 
 function go(id) { if (id === null || id === undefined) return; cur = id; haptic(); render(); }
-
-function stop() { clearInterval(timer); timer = null; $("play").classList.remove("on"); $("play").innerHTML = PLAY; }
-function play() {
-  if (timer) return stop();
-  if (!op.nodes[cur].k.length) cur = 0;
-  $("play").classList.add("on"); $("play").innerHTML = PAUSE;
-  timer = setInterval(() => op.nodes[cur].k.length ? go(op.nodes[cur].k[0]) : stop(), AUTOPLAY_MS);
-}
 
 function open(id) {
   op = openings.find((o) => o.id === id);
@@ -70,7 +67,7 @@ function open(id) {
   render();
 }
 function home() {
-  stop(); op = null;
+  op = null;
   $("study").hidden = true; $("home").hidden = false;
   tg && tg.BackButton.hide();
   if (location.hash) history.replaceState(null, "", location.pathname);
@@ -80,12 +77,11 @@ $("list").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (b) location.hash = b.dataset.id;
 });
 for (const box of ["path", "branches"]) $(box).addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (b) { stop(); go(+b.dataset.id); }
+  const b = e.target.closest("button"); if (b) { go(+b.dataset.id); }
 });
-$("start").onclick = () => { stop(); go(0); };
-$("prev").onclick = () => { stop(); go(op.nodes[cur].p); };
-$("next").onclick = () => { stop(); go(op.nodes[cur].k[0]); };
-$("play").onclick = play;
+$("start").onclick = () => { go(0); };
+$("prev").onclick = () => { go(op.nodes[cur].p); };
+$("next").onclick = () => { go(op.nodes[cur].k[0]); };
 $("back").onclick = () => (location.hash = "");
 window.addEventListener("hashchange", () => location.hash.length > 1 ? open(location.hash.slice(1)) : home());
 document.addEventListener("keydown", (e) => {
