@@ -42,7 +42,8 @@ function render() {
   $("path").innerHTML = line().map((id, i) =>
     `<button data-id="${id}" class="${id === cur ? "cur" : ""}">${moveLabel(op.nodes[id], i === 0)}</button>`).join("");
   const active = $("path").querySelector(".cur");
-  active && active.scrollIntoView({ inline: "center", block: "nearest" });
+  // scrollIntoView would also scroll the page vertically: move only the strip
+  if (active) $("path").scrollLeft = active.offsetLeft - ($("path").clientWidth - active.offsetWidth) / 2;
   $("comment").textContent = node.c;
   $("branches").innerHTML = node.k.length > 1
     ? node.k.map((id) => `<button data-id="${id}">${moveLabel(op.nodes[id], true)}</button>`).join("") : "";
