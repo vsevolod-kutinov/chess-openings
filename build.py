@@ -43,7 +43,8 @@ def opening(path: Path) -> dict:
 
     add(game, None)
     return {"id": path.stem, "title": game.headers.get("Event", path.stem),
-            "side": game.headers.get("Orientation", "white"), "nodes": nodes}
+            "side": game.headers.get("Orientation", "white"),
+            "section": game.headers.get("Section", "Other"), "nodes": nodes}
 
 
 def main() -> None:

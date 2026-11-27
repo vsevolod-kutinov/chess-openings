@@ -99,9 +99,10 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 
 fetch("openings.json").then((r) => r.json()).then((data) => {
   openings = data;
-  $("list").innerHTML = data.map((o) => {
+  const sections = [...new Set(data.map((o) => o.section))]; // file order sets section order
+  $("list").innerHTML = sections.map((sec) => `<h2>${sec}</h2><ul>` + data.filter((o) => o.section === sec).map((o) => {
     const lines = o.nodes.filter((n) => !n.k.length).length;
-    return `<li><button data-id="${o.id}">${o.title}<small>${lines} lines · as ${o.side}</small></button></li>`;
-  }).join("");
+    return `<li><button data-id="${o.id}">${o.title}<small>${lines} lines</small></button></li>`;
+  }).join("") + "</ul>").join("");
   if (location.hash.length > 1) open(location.hash.slice(1));
 });

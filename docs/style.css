@@ -18,7 +18,10 @@ main[hidden] { display: none; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 
 h1 { font-size: 26px; margin: 8px 0 16px; }
-#list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#list h2 { font-size: 13px; font-weight: 600;
+  color: var(--muted); margin: 22px 0 8px; }
+#list h2:first-child { margin-top: 0; }
+#list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 #list button { width: 100%; text-align: left; background: var(--card);
   padding: 14px 16px; border-radius: 12px; }
 #list small { display: block; color: var(--muted); margin-top: 2px; }
